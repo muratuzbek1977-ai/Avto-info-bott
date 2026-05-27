@@ -1,0 +1,78 @@
+import telebot
+from telebot import types
+import requests
+from flask import Flask
+from threading import Thread
+
+# @BotFather bergan uzun tokenni shu yerga qo'ying
+TELEGRAM_TOKEN = "7695601918:AAGJDA2IruTS2P9z8TqZpL4PzT6D28p_8wE"
+bot = telebot.TeleBot(TELEGRAM_TOKEN)
+
+# Render botni o'chirib qo'ymasligi uchun Flask veb-server yaratamiz
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Bot 24/7 rejimda faol!"
+
+def run():
+    app.run(host='0.0.0.0', port=8080)
+
+# Mashinalar bazasi
+MASHINALAR = {
+    "mercedes-benz 🇩🇪": (
+        "🚗 *Mercedes-Benz*\n\n🏢 Kompaniya: Germaniyaning eng nufuzli avto giganti.\n"
+        "📜 Tarixi: 1926-yilda Karl Benz va Gottlieb Daimler tomonidan asos solingan.\n"
+        "🌟 Mashhur modellari: S-Class, G-Class, AMG GT."
+    ),
+    "bmw 🇩🇪": (
+        "🚗 *BMW*\n\n🏢 Kompaniya: Germaniyaning premium avtomobillar ishlab chiqaruvchisi.\n"
+        "📜 Tarixi: 1916-yilda samolyot dvigatellari ishlab chiqarish bilan boshlagan.\n"
+        "🌟 Mashhur modellari: M5, X7, 7-Series."
+    ),
+    "toyota 🇯🇵": (
+        "🚗 *Toyota*\n\n🏢 Kompaniya: Dunyodagi eng ko'p avtomobil sotadigan Yaponiya brendi.\n"
+        "📜 Tarixi: 1937-yilda Kiichiro Toyoda tomonidan asos solingan.\n"
+        "🌟 Mashhur modellari: Corolla, Camry, Land Cruiser."
+    ),
+    "byd 🇨🇳": (
+        "🚗 *BYD*\n\n🏢 Kompaniya: Xitoyning eng yirik elektromobil ishlab chiqaruvchisi.\n"
+        "📜 Tarixi: 1995-yilda asos solingan.\n"
+        "🌟 Mashhur modellari: Song Plus, Han, Seal."
+    ),
+    "chevrolet 🇺🇸": (
+        "🚗 *Chevrolet*\n\n🏢 Kompaniya: General Motors tarkibidagi Amerika brendi.\n"
+        "📜 Tarixi: 1911-yilda ochilgan.\n"
+        "🌟 Mashhur modellari: Tahoe, Camaro, Cobalt, Malibu."
+    )
+}
+
+@bot.message_handler(commands=['start'])
+def send_welcome(message):
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
+    btn1 = types.KeyboardButton("Mercedes-Benz 🇩🇪")
+    btn2 = types.KeyboardButton("BMW 🇩🇪")
+    btn3 = types.KeyboardButton("Toyota 🇯🇵")
+    btn4 = types.KeyboardButton("BYD 🇨🇳")
+    btn5 = types.KeyboardButton("Chevrolet 🇺🇸")
+    markup.add(btn1, btn2, btn3, btn4, btn5)
+    
+    bot.send_message(message.chat.id, "🤖 Avto-Ma'lumotnoma botiga xush kelibsiz!\nKlaviaturadan tanlang 👇", reply_markup=markup, parse_mode="Markdown")
+
+@bot.message_handler(func=lambda message: True)
+def handle_message(message):
+    text_lower = message.text.lower()
+    if text_lower in MASHINALAR:
+        bot.send_message(message.chat.id, MASHINALAR[text_lower], parse_mode="Markdown")
+    else:
+        bot.reply_to(message, "⚠️ Iltimos, pastdagi tayyor tugmalardan birini bosing.")
+
+# Veb-serverni alohida oqimda (thread) ishga tushiramiz
+def keep_alive():
+    t = Thread(target=run)
+    t.start()
+
+if name == "main":
+    keep_alive()
+    print("Bot Render uchun tayyor holatda yoqildi...")
+    bot.infinity_polling()
